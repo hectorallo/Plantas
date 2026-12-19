@@ -4,79 +4,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Reconocedor de plantas</title>
+<meta name="claude:search" content="App para reconocer plantas a partir de fotos. En el paso 1 sacás o elegís fotos de la planta, en el paso 2 tocás Identificar y aparece el nombre común y científico, la coincidencia y especies parecidas, con un botón para empezar con otra planta. Estilo de lámina botánica en verde profundo, con historial. Similar a PlantNet o Google Lens para plantas.">
 <meta name="description" content="Sacá una foto de una hoja, flor, fruto o corteza y descubrí qué planta es.">
 <meta name="theme-color" content="#1e5631">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M24 44V20' stroke='%231e5631' stroke-width='3'/%3E%3Cpath d='M24 26C12 26 7 17 8 6c11 0 17 6 16 20z' fill='%232f7d4a'/%3E%3Cpath d='M24 32c10 0 15-7 15-17-10 0-15 6-15 17z' fill='%237fc795'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600&family=Schibsted+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#f6f7f2,#0f1512);--card:light-dark(#fff,#18211c);--ink:light-dark(#14201a,#e6ede7);--mute:light-dark(#56645b,#9fb0a5);--leaf:#1e5631;--leaf2:light-dark(#2f7d4a,#5cbf7e);--acc:#e0603a;--line:light-dark(#dfe5dc,#2a362f)}
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f2,#0f1512);--card:light-dark(#fff,#18211c);--ink:light-dark(#14201a,#e6ede7);--mute:light-dark(#56645b,#9fb0a5);--leaf:#1e5631;--leaf2:light-dark(#2f7d4a,#5cbf7e);--soft:light-dark(#e9f4ec,#1d2c22);--acc:#e0603a;--line:light-dark(#dfe5dc,#2a362f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:Literata,Georgia,serif;font-weight:600;line-height:1.08;margin:0}
-button,input,select{font:inherit}
-button{min-height:44px;border-radius:10px;border:0;padding:0 18px;cursor:pointer;font-weight:600}
+button,select{font:inherit}
+button{min-height:48px;border-radius:12px;border:0;padding:0 18px;cursor:pointer;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button svg{flex:none}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 a{color:var(--leaf2)}
 .wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
 
+<style>
 header{background:var(--leaf);color:#f1f6ef}
 header .wrap{display:flex;align-items:center;gap:14px;padding-block:18px}
 header h1{font-size:clamp(26px,4.5vw,40px)}
 header p{margin:2px 0 0;color:#c7dccb;font-size:15px}
-header svg{flex:none}
-
-main{padding-block:22px 40px}
-.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;align-items:start}
-@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
-.drop{display:grid;place-items:center;text-align:center;min-height:220px;border:2px dashed var(--leaf2);border-radius:18px;background:var(--card);cursor:pointer;padding:20px}
-.drop.over{background:light-dark(#e9f4ec,#1d2c22)}
-.drop b{display:block;font-family:Literata,serif;font-size:22px;margin:8px 0 4px}
-.drop span{color:var(--mute);font-size:15px}
-.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:12px}
-.foto{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.foto img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
-.foto div{display:flex;gap:4px;padding:6px}
-.foto select{flex:1;min-height:36px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px}
-.foto button{min-height:36px;padding:0 10px;background:transparent;color:var(--mute);border:1px solid var(--line)}
-.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
-.pri{background:var(--leaf);color:#fff}
-.pri:disabled{opacity:.5;cursor:default}
-.sec{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
-.tips{margin-top:14px;font-size:14px;color:var(--mute);padding-left:20px}
-
-#out{background:var(--card);border-radius:18px;padding:22px;border:1px solid var(--line);min-height:360px}
-.empty{color:var(--mute);display:grid;place-items:center;text-align:center;min-height:310px}
-.sci{font-family:Literata,serif;font-style:italic;color:var(--mute);font-size:18px;margin-top:4px}
-#out h2{font-size:clamp(30px,4vw,44px)}
-.conf{margin:16px 0 6px;font-size:14px;color:var(--mute)}
-.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}
-.bar i{display:block;height:100%;background:var(--leaf2)}
-.bar.low i{background:var(--acc)}
-.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.tags span{font-size:13px;padding:3px 10px;border-radius:20px;background:light-dark(#e6f1e8,#22342a);color:var(--leaf2);font-weight:600}
-.desc{margin:16px 0 0}
-.links{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:15px}
-h3{font-size:20px;margin:22px 0 8px}
-.alt{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
-.alt em{color:var(--mute)}
-.note{font-size:13px;color:var(--mute);margin-top:16px}
-.err{color:var(--acc)}
-.spin{width:38px;height:38px;border:4px solid var(--line);border-top-color:var(--leaf2);border-radius:50%;animation:s 1s linear infinite;margin:0 auto 12px}
-@keyframes s{to{transform:rotate(1turn)}}
-
-#histS h2{font-size:26px;margin:34px 0 12px}
-#hist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-#hist button{all:unset;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:block}
-#hist button:focus-visible{outline:3px solid var(--acc)}
-#hist img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
-#hist div{padding:8px 10px;font-size:14px;font-weight:600}
-#hist small{display:block;font-weight:400;color:var(--mute);font-style:italic}
-footer{color:var(--mute);font-size:13px;padding:0 0 30px}
 </style>
-</head>
-<body>
 <header>
   <div class="wrap">
     <svg width="46" height="46" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 44V20" stroke="#c7dccb" stroke-width="2.5" fill="none"/><path d="M24 26C12 26 7 17 8 6c11 0 17 6 16 20z" fill="#7fc795"/><path d="M24 32c10 0 15-7 15-17-10 0-15 6-15 17z" fill="#b7e2c2"/></svg>
@@ -87,52 +44,135 @@ footer{color:var(--mute);font-size:13px;padding:0 0 30px}
   </div>
 </header>
 
+<style>
+main{padding-block:22px 40px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:22px;align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.step{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.step i{font-style:normal;width:30px;height:30px;border-radius:50%;background:var(--leaf);color:#fff;display:grid;place-items:center;font-weight:700;font-size:15px;flex:none}
+.step h2{font-size:22px}
+.step small{margin-left:auto;color:var(--mute);font-size:14px}
+.vacio{border:2px dashed var(--leaf2);border-radius:14px;background:var(--soft);padding:26px 16px;text-align:center}
+.vacio p{margin:8px 0 16px;color:var(--mute)}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:380px){.dos{grid-template-columns:1fr}}
+.pri{background:var(--leaf);color:#fff}
+.pri:disabled{opacity:.45;cursor:default}
+.sec{background:var(--card);color:var(--ink);border:1.5px solid var(--line)}
+.big{width:100%;min-height:56px;font-size:18px}
+.fotos{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.foto{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.foto img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.foto div{display:flex;gap:4px;padding:6px}
+.foto select{flex:1;min-height:38px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:15px}
+.foto button{min-height:38px;padding:0 10px;background:transparent;color:var(--mute);border:1px solid var(--line);border-radius:8px}
+.foto span{display:block;padding:6px 8px;font-size:14px;color:var(--mute)}
+.mas{border:2px dashed var(--line);border-radius:12px;background:transparent;color:var(--leaf2);flex-direction:column;min-height:130px;font-size:15px}
+.paso2{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+.ayuda{margin:8px 0 0;font-size:14px;color:var(--mute);text-align:center}
+.tips{margin:14px 0 0;font-size:14px;color:var(--mute);padding-left:20px}
+.drag{outline:3px dashed var(--leaf2);outline-offset:4px}
+</style>
 <main class="wrap">
 <div class="grid">
-  <section aria-label="Fotos">
-    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Sacar o elegir fotos">
-      <div>
-        <svg width="72" height="72" viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="12" width="38" height="28" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="24" cy="26" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M17 12l3-5h8l3 5" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-        <b>Tocá para sacar una foto</b>
-        <span>o arrastrá imágenes acá · hasta 5 fotos de la misma planta</span>
+  <section class="card" id="panel" aria-label="Fotos de la planta">
+    <div class="step"><i>1</i><h2>Fotos de la planta</h2><small id="cuenta"></small></div>
+
+    <div id="vacio" class="vacio">
+      <svg width="64" height="64" viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="12" width="38" height="28" rx="5" fill="none" stroke="var(--leaf2)" stroke-width="2"/><circle cx="24" cy="26" r="8" fill="none" stroke="var(--leaf2)" stroke-width="2"/><path d="M17 12l3-5h8l3 5" fill="none" stroke="var(--leaf2)" stroke-width="2"/></svg>
+      <p>Sacá una foto bien de cerca de una hoja o flor.<br>Podés sumar hasta 5 fotos de la misma planta.</p>
+      <div class="dos">
+        <button class="pri" id="bCam"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3v13H4z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="13" r="4" fill="none" stroke="currentColor" stroke-width="2"/></svg>Sacar foto</button>
+        <button class="sec" id="bGal"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 17l5-5 4 4 3-3 6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>Elegir de la galería</button>
       </div>
     </div>
+
+    <div id="fotos" class="fotos" hidden></div>
+
+    <div class="paso2" id="paso2">
+      <div class="step"><i>2</i><h2>Identificar</h2></div>
+      <button class="pri big" id="go" disabled>Identificar esta planta</button>
+      <p class="ayuda" id="ayuda">Primero agregá al menos una foto.</p>
+    </div>
+
+    <div class="paso2" id="despues" hidden>
+      <button class="pri big" id="nueva"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.5"/></svg>Nueva planta</button>
+      <div class="dos" style="margin-top:10px">
+        <button class="sec" id="refinar">Sumar otra foto y reintentar</button>
+      </div>
+    </div>
+
+    <ul class="tips" id="tips">
+      <li>Más fotos de distintas partes (hoja + flor) dan mejor resultado.</li>
+      <li>Buena luz, bien enfocada y la planta ocupando casi toda la foto.</li>
+    </ul>
     <input type="file" id="cam" accept="image/*" capture="environment" hidden>
     <input type="file" id="gal" accept="image/*" multiple hidden>
-    <div class="fotos" id="fotos"></div>
-    <div class="row">
-      <button class="pri" id="go" disabled>Identificar planta</button>
-      <button class="sec" id="pick">Elegir de la galería</button>
-      <button class="sec" id="clear" hidden>Empezar de nuevo</button>
-    </div>
-    <ul class="tips">
-      <li>Más fotos de distintas partes (hoja + flor, por ejemplo) = mejor resultado.</li>
-      <li>Enfocá bien, con buena luz y la planta ocupando casi toda la foto.</li>
-    </ul>
   </section>
 
-  <section id="out" aria-live="polite">
+<style>
+#out{min-height:360px;scroll-margin-top:12px}
+.empty{color:var(--mute);display:grid;place-items:center;text-align:center;min-height:310px}
+.sci{font-family:Literata,serif;font-style:italic;color:var(--mute);font-size:18px;margin-top:4px}
+#out h2.nom{font-size:clamp(30px,4vw,44px)}
+.conf{margin:16px 0 6px;font-size:14px;color:var(--mute)}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--leaf2)}
+.bar.low i{background:var(--acc)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tags span{font-size:13px;padding:3px 10px;border-radius:20px;background:var(--soft);color:var(--leaf2);font-weight:600}
+.desc{margin:16px 0 0}
+.links{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:15px}
+.care{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+.care div{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.care b{display:block;font-size:13px;color:var(--leaf2)}
+.warn{margin-top:16px;border-left:4px solid var(--acc);padding:8px 12px;background:light-dark(#fdf0eb,#2b1c17);border-radius:0 10px 10px 0;font-size:15px}
+#out h3{font-size:20px;margin:22px 0 8px}
+.alt{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}
+.alt em{color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin-top:16px}
+.err{color:var(--acc)}
+.fin{margin-top:20px}
+.spin{width:38px;height:38px;border:4px solid var(--line);border-top-color:var(--leaf2);border-radius:50%;animation:s 1s linear infinite;margin:0 auto 12px}
+@keyframes s{to{transform:rotate(1turn)}}
+</style>
+  <section class="card" id="out" aria-live="polite">
     <div class="empty"><p>Acá vas a ver el nombre de la planta,<br>qué tan seguro es el resultado y especies parecidas.</p></div>
   </section>
 </div>
 
-<section id="histS" hidden>
+<style>
+#histS h2{font-size:26px;margin:34px 0 12px}
+#hist{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+#hist button{all:unset;cursor:pointer;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:block}
+#hist button:focus-visible{outline:3px solid var(--acc)}
+#hist img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+#hist div{padding:8px 10px;font-size:14px;font-weight:600}
+#hist small{display:block;font-weight:400;color:var(--mute);font-style:italic}
+#borrar{margin-top:12px}
+footer{color:var(--mute);font-size:13px;padding:0 0 30px}
+</style>
+<section class="wrap" id="histS" hidden>
   <h2>Tus identificaciones</h2>
   <div id="hist"></div>
-  <div class="row"><button class="sec" id="borrar">Borrar historial</button></div>
+  <button class="sec" id="borrar">Borrar historial</button>
 </section>
 </main>
-<footer class="wrap">Identificación con <a href="https://plantnet.org" target="_blank" rel="noopener">Pl@ntNet</a>. Descripciones de Wikipedia.</footer>
+<footer class="wrap" id="pie">Identificación con <a href="https://plantnet.org" target="_blank" rel="noopener">Pl@ntNet</a>. Descripciones de Wikipedia.</footer>
 
 <script>
 {
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ORG=[['auto','Detectar'],['leaf','Hoja'],['flower','Flor'],['fruit','Fruto'],['bark','Corteza']];
-const KEY='plantas-historial-v2';
-let fotos=[],busy=false;
+const ORG=[['auto','Detectar parte'],['leaf','Hoja'],['flower','Flor'],['fruit','Fruto'],['bark','Corteza']];
+const MAX=5,KEY='plantas-historial-v2';
+let fotos=[],modo='armando',ultimo=null,sample=null; // modo: armando | cargando | resultado
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return[]}};
 const save=h=>{try{localStorage.setItem(KEY,JSON.stringify(h.slice(0,24)))}catch{}};
+
+// Dentro de claude.ai identifica Claude; en tu web, el Worker con Pl@ntNet.
+self.claude?.use?.('sample').then(s=>{if(s){sample=s;$('pie').textContent='Identificación hecha por Claude a partir de tus fotos.'}}).catch(()=>{});
 
 async function canvasDe(file,max){
   const url=URL.createObjectURL(file);
@@ -145,8 +185,9 @@ async function canvasDe(file,max){
 }
 
 async function sumar(files){
+  if(modo==='resultado')modo='armando';
   for(const f of files){
-    if(fotos.length>=5)break;
+    if(fotos.length>=MAX)break;
     if(!f.type.startsWith('image/'))continue;
     try{
       const c=await canvasDe(f,1600);
@@ -159,68 +200,128 @@ async function sumar(files){
 }
 
 function pintar(){
-  $('fotos').innerHTML=fotos.map((f,i)=>`<div class="foto"><img src="${f.url}" alt="Foto ${i+1}"><div><select data-i="${i}" aria-label="Parte de la planta">${ORG.map(([v,t])=>`<option value="${v}"${v===f.organ?' selected':''}>${t}</option>`).join('')}</select><button data-x="${i}" aria-label="Quitar foto">✕</button></div></div>`).join('');
-  $('go').disabled=!fotos.length||busy;
-  $('clear').hidden=!fotos.length;
-  $('drop').style.display=fotos.length>=5?'none':'';
+  const n=fotos.length,arm=modo==='armando';
+  $('vacio').hidden=n>0;
+  $('fotos').hidden=n===0;
+  $('cuenta').textContent=n?`${n} de ${MAX}`:'';
+  $('fotos').innerHTML=fotos.map((f,i)=>`<div class="foto"><img src="${f.url}" alt="Foto ${i+1}">${arm
+    ?`<div><select data-i="${i}" aria-label="Qué parte de la planta es">${ORG.map(([v,t])=>`<option value="${v}"${v===f.organ?' selected':''}>${t}</option>`).join('')}</select><button data-x="${i}" aria-label="Quitar foto ${i+1}">✕</button></div>`
+    :`<span>${esc((ORG.find(o=>o[0]===f.organ)||ORG[0])[1])}</span>`}</div>`).join('')
+    +(arm&&n<MAX?`<button class="mas" id="mas"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.5"/></svg>Agregar otra foto<br>de esta planta</button>`:'');
+  $('paso2').hidden=modo==='resultado';
+  $('despues').hidden=modo!=='resultado';
+  $('refinar').hidden=n>=MAX;
+  $('tips').hidden=modo==='resultado';
+  $('go').disabled=!n||modo==='cargando';
+  $('go').textContent=modo==='cargando'?'Identificando…':'Identificar esta planta';
+  $('ayuda').hidden=n>0;
 }
 
-$('fotos').onchange=e=>{const i=e.target.dataset.i;if(i!=null)fotos[i].organ=e.target.value};
-$('fotos').onclick=e=>{const i=e.target.dataset.x;if(i!=null){URL.revokeObjectURL(fotos[i].url);fotos.splice(i,1);pintar()}};
-const drop=$('drop');
-drop.onclick=()=>$('cam').click();
-drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('cam').click()}};
-$('pick').onclick=()=>$('gal').click();
+$('bCam').onclick=()=>$('cam').click();
+$('bGal').onclick=()=>$('gal').click();
 $('cam').onchange=e=>{sumar([...e.target.files]);e.target.value=''};
 $('gal').onchange=e=>{sumar([...e.target.files]);e.target.value=''};
-drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};
-drop.ondragleave=()=>drop.classList.remove('over');
-drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');sumar([...e.dataTransfer.files])};
-$('clear').onclick=()=>{fotos.forEach(f=>URL.revokeObjectURL(f.url));fotos=[];pintar()};
+$('fotos').onchange=e=>{const i=e.target.dataset.i;if(i!=null)fotos[i].organ=e.target.value};
+$('fotos').onclick=e=>{
+  if(e.target.closest('#mas'))return $('gal').click();
+  const i=e.target.closest('[data-x]')?.dataset.x;
+  if(i!=null){URL.revokeObjectURL(fotos[i].url);fotos.splice(i,1);pintar()}
+};
+$('refinar').onclick=()=>{modo='armando';pintar();$('gal').click()};
+$('nueva').onclick=nueva;
+function nueva(){
+  fotos.forEach(f=>URL.revokeObjectURL(f.url));fotos=[];modo='armando';ultimo=null;
+  show('<div class="empty"><p>Acá vas a ver el nombre de la planta,<br>qué tan seguro es el resultado y especies parecidas.</p></div>');
+  pintar();window.scrollTo({top:0,behavior:'smooth'});
+}
+const panel=$('panel');
+panel.ondragover=e=>{e.preventDefault();panel.classList.add('drag')};
+panel.ondragleave=()=>panel.classList.remove('drag');
+panel.ondrop=e=>{e.preventDefault();panel.classList.remove('drag');sumar([...e.dataTransfer.files])};
 
 const show=h=>{$('out').innerHTML=h};
 
 $('go').onclick=async()=>{
-  if(!fotos.length||busy)return;
-  busy=true;pintar();
+  if(!fotos.length||modo==='cargando')return;
+  modo='cargando';pintar();
   show('<div class="empty"><div><div class="spin"></div><p>Mirando las hojas…</p></div></div>');
+  if(matchMedia('(max-width:820px)').matches)$('out').scrollIntoView({behavior:'smooth'});
   try{
-    const fd=new FormData();
-    fotos.forEach((f,i)=>{fd.append('images',f.blob,`foto${i+1}.jpg`);fd.append('organs',f.organ)});
-    const r=await fetch('/api/identify',{method:'POST',body:fd});
-    const d=await r.json().catch(()=>({error:'Respuesta inválida del servidor.'}));
-    if(!r.ok||d.error)throw new Error(d.error||'Algo falló.');
-    render(d,true);
+    const d=sample?await conClaude():await conPlantNet();
+    modo='resultado';render(d,true);
   }catch(e){
+    modo='armando';
     show(`<div class="empty"><p class="err">${esc(e.message||'Algo falló. Probá de nuevo.')}</p></div>`);
-  }finally{busy=false;pintar()}
+  }finally{pintar()}
 };
 
+async function conPlantNet(){
+  const fd=new FormData();
+  fotos.forEach((f,i)=>{fd.append('images',f.blob,`foto${i+1}.jpg`);fd.append('organs',f.organ)});
+  const r=await fetch('/api/identify',{method:'POST',body:fd});
+  const d=await r.json().catch(()=>({error:'Respuesta inválida del servidor.'}));
+  if(!r.ok||d.error)throw new Error(d.error||'Algo falló.');
+  return d;
+}
+
+async function conClaude(){
+  const partes=fotos.map((f,i)=>`foto ${i+1}: ${(ORG.find(o=>o[0]===f.organ)||ORG[0])[1].toLowerCase()}`).join(', ');
+  const prompt=`Sos un botánico experto. Identificá la planta de las ${fotos.length} foto(s) adjunta(s), que son de la misma planta (${partes}).
+Respondé SOLO con un objeto JSON en español con esta forma:
+{"es_planta":true,"nombre_comun":"","otros_nombres":[""],"nombre_cientifico":"","genero":"","familia":"","confianza":0,"descripcion":"2 o 3 frases: cómo se reconoce y qué rasgos de las fotos te llevaron a esa conclusión","cuidados":{"luz":"","riego":"","suelo":"","temperatura":""},"toxicidad":"si es tóxica para personas, perros o gatos, decilo claro; si no se sabe, 'Sin datos claros'","alternativas":[{"nombre_comun":"","nombre_cientifico":"","confianza":0}],"consejo_foto":""}
+confianza va de 0 a 100. Sé honesto: si las fotos no alcanzan, bajá la confianza, dá hasta 3 alternativas y en consejo_foto decí qué parte conviene fotografiar. Si no hay una planta, poné es_planta en false.`;
+  let r;
+  try{
+    const lim=await sample.limits?.();
+    if(lim&&!lim.images)throw{message:'Esta vista no permite enviar imágenes.'};
+    r=await sample.json(prompt,{images:fotos.map(f=>f.blob),modelTier:'complex'});
+  }catch(e){
+    throw new Error(e?.code==='rate_limited'?'Hiciste muchas consultas seguidas. Esperá un ratito y probá de nuevo.'
+      :e?.code==='not_granted'?'Hace falta permitir que la app consulte a Claude para poder identificar.'
+      :e?.message&&!e.code?e.message:'Algo falló al identificar. Probá de nuevo.');
+  }
+  if(!r||r.es_planta===false)return{resultados:[],noEsPlanta:true};
+  const n=v=>Math.max(0,Math.min(100,Math.round(Number(v)||0)));
+  return{
+    resultados:[{score:n(r.confianza),cientifico:r.nombre_cientifico||'',autor:'',comunes:[r.nombre_comun,...(r.otros_nombres||[])].filter(Boolean).slice(0,4),genero:r.genero||'',familia:r.familia||''},
+      ...(Array.isArray(r.alternativas)?r.alternativas:[]).filter(a=>a&&(a.nombre_cientifico||a.nombre_comun)).slice(0,3).map(a=>({score:n(a.confianza),cientifico:a.nombre_cientifico||'',comunes:[a.nombre_comun].filter(Boolean)}))],
+    descripcion:r.descripcion||'',cuidados:r.cuidados||null,toxicidad:r.toxicidad||'',consejo:r.consejo_foto||''
+  };
+}
+
 function render(d,nuevo){
+  ultimo=d;
   const res=d.resultados||[];
+  const otra='<div class="fin"><button class="pri big" data-nueva>Identificar otra planta</button></div>';
   if(d.noEsPlanta||!res.length){
-    show('<h2>No reconozco una planta</h2><p class="desc">Probá con una foto más cercana de una hoja o flor, bien enfocada y con buena luz.</p>');return;
+    show(`<h2 class="nom">No reconozco una planta</h2><p class="desc">Probá con una foto más cercana de una hoja o flor, bien enfocada y con buena luz.</p>${otra}`);return;
   }
   const t=res[0],c=Math.max(0,Math.min(100,t.score|0));
-  const nombre=t.comunes?.[0]||t.cientifico;
-  const w=d.wiki;
+  const w=d.wiki,cu=d.cuidados||{};
+  const care=[['Luz',cu.luz],['Riego',cu.riego],['Suelo',cu.suelo],['Temperatura',cu.temperatura]].filter(x=>x[1]);
   show(`
-    <h2>${esc(nombre)}</h2>
-    <div class="sci">${esc(t.cientifico)} ${esc(t.autor)}</div>
+    <h2 class="nom">${esc(t.comunes?.[0]||t.cientifico)}</h2>
+    <div class="sci">${esc(t.cientifico)} ${esc(t.autor||'')}</div>
     <div class="tags">${t.familia?`<span>Familia ${esc(t.familia)}</span>`:''}${t.genero?`<span>Género ${esc(t.genero)}</span>`:''}</div>
-    <div class="conf">Coincidencia: ${c}%${c<40?' · resultado dudoso, probá con más fotos':''}</div>
+    <div class="conf">Coincidencia: ${c}%${c<40?' · resultado dudoso, sumá otra foto':''}</div>
     <div class="bar${c<40?' low':''}"><i style="width:${c}%"></i></div>
     ${t.comunes?.length>1?`<p class="desc"><b>También se la conoce como:</b> ${esc(t.comunes.slice(1).join(', '))}</p>`:''}
+    ${d.descripcion?`<p class="desc">${esc(d.descripcion)}</p>`:''}
     ${w?`<p class="desc">${esc(w.texto)}</p>`:''}
     <div class="links">
       ${w&&/^https:\/\//.test(w.url)?`<a href="${esc(w.url)}" target="_blank" rel="noopener">Wikipedia${w.lang==='en'?' (en inglés)':''}</a>`:''}
       ${t.gbif?`<a href="https://www.gbif.org/species/${encodeURIComponent(t.gbif)}" target="_blank" rel="noopener">GBIF</a>`:''}
       ${t.powo?`<a href="https://powo.science.kew.org/taxon/urn:lsid:ipni.org:names:${encodeURIComponent(t.powo)}" target="_blank" rel="noopener">Kew POWO</a>`:''}
     </div>
+    ${care.length?`<h3>Cuidados</h3><div class="care">${care.map(([k,v])=>`<div><b>${k}</b>${esc(v)}</div>`).join('')}</div>`:''}
+    ${d.toxicidad?`<div class="warn"><b>Toxicidad:</b> ${esc(d.toxicidad)}</div>`:''}
     ${res.length>1?`<h3>También podría ser</h3>${res.slice(1).map(a=>`<div class="alt"><span>${esc(a.comunes?.[0]||'')} <em>${esc(a.cientifico)}</em></span><span>${a.score|0}%</span></div>`).join('')}`:''}
-    <p class="note">La identificación por foto puede fallar. No comas ni uses con fines medicinales una planta basándote solo en esto.</p>`);
+    ${d.consejo?`<p class="note">Para más precisión: ${esc(d.consejo)}</p>`:''}
+    <p class="note">La identificación por foto puede fallar. No comas ni uses con fines medicinales una planta basándote solo en esto.</p>
+    ${otra}`);
   if(nuevo){const h=load();h.unshift({t:Date.now(),img:fotos[0]?.thumb||'',d});save(h);hist()}
 }
+$('out').onclick=e=>{if(e.target.closest('[data-nueva]'))nueva()};
 
 function hist(){
   const h=load();$('histS').hidden=!h.length;
@@ -228,7 +329,7 @@ function hist(){
 }
 $('hist').onclick=e=>{const b=e.target.closest('button');if(!b)return;const x=load()[b.dataset.i];if(x){render(x.d,false);$('out').scrollIntoView({behavior:'smooth',block:'start'})}};
 $('borrar').onclick=()=>{try{localStorage.removeItem(KEY)}catch{};hist()};
-hist();
+pintar();hist();
 }
 </script>
 </body>
